@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register & Login</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <div class="form-box register" style="padding-top: 60px;">
+            <h2 class="title">Register</h2>
+            <form id="registerForm">
+                <div class="input-box">
+                    <input type="text" id="regUsername" required>
+                    <label>Username</label>
+                    <i class='bx bxs-user'></i>
+                </div>
+                <div class="input-box">
+                    <input type="email" id="regEmail" required>
+                    <label>Email</label>
+                    <i class='bx bxs-envelope'></i>
+                </div>
+                <div class="input-box">
+                    <input type="password" id="regPassword" required>
+                    <label>Password</label>
+                    <i class='bx bxs-lock-alt'></i>
+                    <i class="fas fa-eye toggle-password" id="toggleRegPassword" onclick="togglePassword('regPassword', 'toggleRegPassword')"></i>
+                </div>
+                <div class="input-box">
+                    <input type="password" id="confirmPassword" required>
+                    <label>Confirm Password</label>
+                    <i class='bx bxs-lock-alt'></i>
+                    <i class="fas fa-eye toggle-password" id="toggleConfirmPassword" onclick="togglePassword('confirmPassword', 'toggleConfirmPassword')"></i>
+                </div>
+                <div class="input-box">
+                    <input type="text" id="address" required>
+                    <label>Address</label>
+                    <i class='bx bxs-home'></i>
+                </div>
+                <div class="input-box">
+                    <input type="text" id="bloodGroup" required>
+                    <label>Blood Group</label>
+                    <i class='bx bxs-droplet'></i>
+                </div>
+                <div class="input-box">
+                    <input type="text" id="contact1" required>
+                    <label>Contact Number 1</label>
+                    <i class='bx bxs-phone'></i>
+                </div>
+                <div class="input-box">
+                    <input type="text" id="contact2">
+                    <label>Contact Number 2</label>
+                    <i class='bx bxs-phone'></i>
+                </div>
+                <div id="registerError" class="error-message" style="color: red; display: none;"></div>
+                <button type="submit" class="btn">Register</button>
+                <div class="linkTxt">
+                    <p>Already have an account? <a href="login.html">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(passwordFieldId, toggleIconId) {
+            const passwordField = document.getElementById(passwordFieldId);
+            const toggleIcon = document.getElementById(toggleIconId);
+
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleIcon.classList.add('fa-eye-slash');
+                toggleIcon.classList.remove('fa-eye');
+            } else {
+                passwordField.type = 'password';
+                toggleIcon.classList.add('fa-eye');
+                toggleIcon.classList.remove('fa-eye-slash');
+            }
+        }
+
+        const API_URL = 'http://localhost:5000/api';
+
+        document.getElementById('registerForm').addEventListener('submit', async function (event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const address = document.getElementById('address').value;
+            const bloodGroup = document.getElementById('bloodGroup').value;
+            const contact1 = document.getElementById('contact1').value;
+            const contact2 = document.getElementById('contact2').value;
+            const errorElement = document.getElementById('registerError');
+            
+            if (password.length < 6) {
+                errorElement.textContent = 'Password must be at least 6 characters long';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                errorElement.textContent = 'Passwords do not match';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/users/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password,
+                        address,
+                        bloodGroup,
+                        contact1,
+                        contact2
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    errorElement.textContent = data.msg || 'Registration failed. Please try again.';
+                    errorElement.style.display = 'block';
+                    return;
+                }
+                
+                alert('Registration successful! Please login.');
+                window.location.href = "login.html";
+            } catch (error) {
+                console.error('Error during registration:', error);
+                errorElement.textContent = 'Server error. Please try again later.';
+                errorElement.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
